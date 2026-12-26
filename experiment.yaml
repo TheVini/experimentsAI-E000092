@@ -1,0 +1,168 @@
+id: E000092
+title: Can a fixed Walsh-Hadamard transform replace the attention output projection of a small character GPT? Dense, Walsh-Hadamard,
+  random orthogonal and identity projections with tuned baselines
+slug: wht-attention-projection
+status: concluded
+derived_from: E000029
+techniques:
+- Walsh-Hadamard transform
+- attention output projection
+- fixed random orthogonal control
+- equivalence testing (TOST)
+- AdamW
+- independent tuning draws per arm
+references:
+- title: 'Rethinking Attention Output Projection: Structured Hadamard Transforms for Efficient Transformers (arXiv:2603.08343),
+    found in the 2026-12-25 search'
+  url: https://arxiv.org/abs/2603.08343
+  reason: replaces the dense output projection by a fixed Walsh-Hadamard transform with learnable per-channel affine rescaling
+    (d^2 weights replaced by 2d) at 124M to 1.3B parameters; the snippets do not show a tuned small-scale replication or controls
+- title: 'QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs (arXiv:2404.00456), found in the 2026-12-25 search'
+  url: https://arxiv.org/abs/2404.00456
+  reason: applies a Hadamard transform before the output projection but fuses it into existing weights for quantization; does
+    not replace the projection
+- title: 'MixiT: transformers with attention coefficients frozen at random initialization, found in the 2026-12-25 search'
+  url: https://arxiv.org/abs/2506.01115
+  reason: frozen random attention can model language competitively, an argument that fixed random mixing may be enough
+- title: E000029, E000013 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000029
+  reason: 'parents: the character GPT and the Walsh-Hadamard layers'
+fields:
+- transformers
+- structured layers
+hypothesis:
+  h1: 'In a 4-layer character GPT with d_model 128 trained on Tiny Shakespeare (1 500 AdamW steps, full precision), replacing
+    the dense attention output projection of every block by a fixed orthonormal Walsh-Hadamard transform with learned per-channel
+    scale and shift (256 trainable parameters per block instead of 16 384) changes the test loss by less than 0.02 nats/char
+    against the dense projection: TOST with margin 0.02, alpha 0.05, 20 seeds, each arm tuned with 12 independent trials of
+    3 tuning seeds.'
+  h0: The difference between the Walsh-Hadamard and the dense projection is not shown to be within 0.02 nats/char (a difference
+    larger than the margin, or inconclusive).
+  preregistered_on: '2026-12-26'
+  preregistered_commit: 17d66d3c
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- Walsh-Hadamard
+- attention
+- output projection
+- equivalence test
+pros:
+- 'Pre-registered equivalence design with two controls (fixed random orthogonal, no mixing), 20 seeds per arm and 12 independent
+  tuning trials of 3 seeds per arm: the Walsh-Hadamard replacement costs 0.0207 nats/char [+0.0132, +0.0282] against the dense
+  projection while removing 64 512 trainable parameters (65 536 to 1 024 in the 4 output projections)'
+- 'The controls show that the output mixing carries little in this model: no mixing at all is only 0.0099 nats/char worse
+  than the dense projection (d -0.87) and a random orthogonal matrix is indistinguishable from it (0.0049 [-0.0025, +0.0122]),
+  a cheap lesson for efficient-transformer ideas that replace the output projection'
+- 'Reports the unfavourable result for the Walsh-Hadamard transform honestly: it is the worst of the four arms and not equivalent
+  to the random orthogonal matrix, so the structure of the transform is not what carries any benefit'
+cons:
+- 'The primary test is inconclusive rather than a refutation: the point estimate +0.0207 sits just beyond the 0.02 margin
+  and the 95% interval [+0.0132, +0.0282] straddles it, so a margin of 0.03 would have given equivalence'
+- One character corpus, one width (d_model 128), 4 layers and 1 500 steps, about 0.84 million parameters; the cited preprint
+  reports 124M to 1.3B parameters, so nothing here says that the replacement works or fails at scale
+- The transform runs as a dense matmul, so no speed-up is measured (16 to 17 s per run in every arm) and the saving is parameters
+  only; the scale initialization of the fixed arms was not tuned
+potential_benefits: Shows what a controlled small-scale test of a structured output projection looks like and warns that the
+  dense projection is nearly replaceable even by no mixing at this scale; it does not support adopting the Walsh-Hadamard
+  replacement at this scale
+conclusion: 'H1 is not supported: replacing the dense attention output projection of the character GPT by a fixed Walsh-Hadamard
+  transform with learned per-channel scale and shift costs 0.0207 nats/char [95% CI +0.0132, +0.0282; 90% CI +0.0145, +0.0270]
+  (test loss 1.6589 against 1.6382, 20 seeds, each arm tuned with 12 independent trials of 3 tuning seeds), the TOST for equivalence
+  within 0.02 nats/char fails (p = 0.58) and the 95% interval does not lie beyond the margin either, so the result is inconclusive
+  with the point estimate just outside the margin. The controls change the reading: the Walsh-Hadamard arm is the worst of
+  the four, 0.0158 [+0.0084, +0.0233] above a fixed random orthogonal matrix (inconclusive, Holm p = 0.13) and 0.0108 [+0.0034,
+  +0.0182] above no mixing at all (equivalent within the margin, Holm p = 0.016); the dense projection is only 0.0099 [0.0026,
+  0.0173] better than no mixing (d -0.87) and 0.0049 [-0.0025, +0.0122] better than the random matrix (not distinguishable).
+  So in this small model the output mixing carries little: the 64 512 parameters saved (the projections of the 4 blocks drop
+  from 65 536 to 1 024 trainable parameters, 7.7% of the model) cost 0.01 to 0.02 nats/char, and the structured Walsh-Hadamard
+  choice is not better than a random orthogonal one. The training time is the same (16 to 17 s per run) because the transform
+  is run as a dense matmul. My expectation was wrong in two ways: I thought equivalence more likely than not, and that the
+  identity control would be clearly worse than the mixing arms; no run diverged (80 final runs).'
+abstract: 'A 2026 preprint proposes replacing the dense attention output projection by a fixed Walsh-Hadamard transform with
+  a learned per-channel affine rescaling. We tested the claim at small scale: a 4-layer character GPT (d_model 128) trained
+  on Tiny Shakespeare with four output projections (dense, Walsh-Hadamard, fixed random orthogonal, identity), each tuned
+  with 12 independent trials of 3 tuning seeds and run with 20 final seeds. The Walsh-Hadamard model is 0.0207 nats/char [95%
+  CI 0.0132, 0.0282] worse than the dense one, so equivalence within 0.02 nats/char is not shown (TOST p = 0.58; inconclusive,
+  claim not supported). The controls are informative: the identity (no mixing) is only 0.0099 worse than dense, the random
+  orthogonal matrix is indistinguishable from dense, and the Walsh-Hadamard transform is the worst of the four. The saving
+  is 64 512 trainable parameters (7.7% of the model) with no measured speed-up. Scope is one corpus, one width and 1 500 steps.'
+concluded_on: '2026-12-26'
+findings:
+- id: F-182
+  kind: 'null'
+  statement: 'Replacing the dense attention output projection of the 4-layer character GPT (d_model 128, 20 seeds, equal tuning)
+    by a fixed Walsh-Hadamard transform with learned per-channel scale and shift raises the test loss by 0.0207 nats/char
+    (95% CI +0.0132 to +0.0282, 90% CI +0.0145 to +0.0270): equivalence within 0.02 is not shown (TOST p = 0.58) and a difference
+    beyond the margin is not shown either, so the pre-registered claim is not supported and the result is inconclusive.'
+- id: F-183
+  kind: positive
+  statement: 'In this model the output mixing carries little: with no mixing at all (scale and shift only) the test loss is
+    0.0099 nats/char above the dense projection (95% CI 0.0026 to 0.0173, d -0.87), and a fixed random orthogonal matrix is
+    0.0049 above it (-0.0025 to +0.0122, not distinguishable); the 4 output projections go from 65 536 to 1 024 trainable
+    parameters.'
+- id: F-184
+  kind: negative
+  statement: 'The Walsh-Hadamard transform is the worst of the four output projections: 0.0158 nats/char above a fixed random
+    orthogonal matrix (95% CI +0.0084 to +0.0233; equivalence within 0.02 not shown, Holm p = 0.13) and 0.0108 above no mixing
+    (equivalent within 0.02, Holm p = 0.016); the structure of the transform is therefore not what makes a fixed projection
+    work, and no speed-up is measured because it runs as a dense matmul.'
+ers:
+  conclusion:
+    date: '2026-12-26'
+    N: 2.0
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-26 searches (snippet-level) found the preprint that proposes the Walsh-Hadamard output projection
+        at 124M to 1.3B parameters, QuaRot''s fused rotation and frozen random attention, but no small-scale tuned test with
+        random-orthogonal and identity controls: a published idea tested with new controls, not a new method.'
+      E: The pre-registered equivalence is not shown (+0.0207 nats/char [+0.0132, +0.0282], TOST p = 0.58) with 20 seeds,
+        4 arms and equal tuning; the secondary and exploratory contrasts are informative (d 0.4 to 1.4) but the verdict is
+        inconclusive, on one corpus and one width.
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 17d66d3c); one-command script; Tiny Shakespeare
+        download only; 01:03:42 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small character model; no application.'
+      A: 'Practical value is a caution: at this scale the Walsh-Hadamard output projection saves 64 512 parameters (7.7% of
+        the model) for 0.02 nats/char with no speed-up, and even no mixing costs only 0.01, so there is no gain to adopt.'
+      C: Efficient attention projections and structured or fixed linear layers are active topics, with a March 2026 preprint
+        on this exact replacement among the papers returned by the searches.
+    search_queries:
+    - Hadamard transform replaces attention output projection o_proj fixed orthogonal mixing language model parameter reduction
+    - fixed random orthogonal matrix versus learned projection transformer attention output projection ablation small character-level
+      language model
+  last_commit:
+    date: '2026-12-26'
+    N: 2.0
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-26 searches (snippet-level) found the preprint that proposes the Walsh-Hadamard output projection
+        at 124M to 1.3B parameters, QuaRot''s fused rotation and frozen random attention, but no small-scale tuned test with
+        random-orthogonal and identity controls: a published idea tested with new controls, not a new method.'
+      E: The pre-registered equivalence is not shown (+0.0207 nats/char [+0.0132, +0.0282], TOST p = 0.58) with 20 seeds,
+        4 arms and equal tuning; the secondary and exploratory contrasts are informative (d 0.4 to 1.4) but the verdict is
+        inconclusive, on one corpus and one width.
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 17d66d3c); one-command script; Tiny Shakespeare
+        download only; 01:03:42 of summed run time; no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small character model; no application.'
+      A: 'Practical value is a caution: at this scale the Walsh-Hadamard output projection saves 64 512 parameters (7.7% of
+        the model) for 0.02 nats/char with no speed-up, and even no mixing costs only 0.01, so there is no gain to adopt.'
+      C: Efficient attention projections and structured or fixed linear layers are active topics, with a March 2026 preprint
+        on this exact replacement among the papers returned by the searches.
+    search_queries:
+    - Hadamard transform replaces attention output projection o_proj fixed orthogonal mixing language model parameter reduction
+    - fixed random orthogonal matrix versus learned projection transformer attention output projection ablation small character-level
+      language model

@@ -1,0 +1,20 @@
+{
+  "title": "E000092: Can a fixed Walsh-Hadamard transform replace the attention output projection of a small character GPT? Dense, Walsh-Hadamard, random orthogonal and identity projections with tuned baselines",
+  "upload_type": "dataset",
+  "description": "A 2026 preprint proposes replacing the dense attention output projection by a fixed Walsh-Hadamard transform with a learned per-channel affine rescaling. We tested the claim at small scale: a 4-layer character GPT (d_model 128) trained on Tiny Shakespeare with four output projections (dense, Walsh-Hadamard, fixed random orthogonal, identity), each tuned with 12 independent trials of 3 tuning seeds and run with 20 final seeds. The Walsh-Hadamard model is 0.0207 nats/char [95% CI 0.0132, 0.0282] worse than the dense one, so equivalence within 0.02 nats/char is not shown (TOST p = 0.58; inconclusive, claim not supported). The controls are informative: the identity (no mixing) is only 0.0099 worse than dense, the random orthogonal matrix is indistinguishable from dense, and the Walsh-Hadamard transform is the worst of the four. The saving is 64 512 trainable parameters (7.7% of the model) with no measured speed-up. Scope is one corpus, one width and 1 500 steps. Code in this record is released under the MIT License; text and results under CC BY 4.0.",
+  "creators": [
+    {
+      "name": "Gomes de Barros, Vinicius",
+      "orcid": "0009-0008-5124-9603"
+    }
+  ],
+  "keywords": [
+    "Walsh-Hadamard",
+    "attention",
+    "output projection",
+    "equivalence test"
+  ],
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "publication_date": "2026-12-26"
+}

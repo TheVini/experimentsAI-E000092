@@ -1,0 +1,16 @@
+[project]
+name = "e092-wht-attention-projection"
+version = "0.1.0"
+description = "ExperimentsAI E000092: fixed Walsh-Hadamard output projection in attention"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+]
+
+[tool.uv]
+package = false

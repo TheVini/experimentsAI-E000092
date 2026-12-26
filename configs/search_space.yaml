@@ -1,0 +1,19 @@
+# E000092. Attention output projection x AdamW, character GPT (4 layers, d_model 128, Tiny Shakespeare), full precision. Protocol of E000029 for the model and the schedule,
+# of E000096/E000026-r2 for the tuning: 12 INDEPENDENT random-search trials per arm, 3 tuning seeds (score = mean validation loss), tuned at the same 1500 steps as the final runs.
+sampler_seed: 20261292
+n_trials: 12
+steps: 1500
+tune_seeds: [1000, 1001, 1002]
+batch_size: 64
+context: 128
+warmup_frac: 0.05
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+space:                       # log-uniform [low, high]; every arm tunes the same 3 hyperparameters (beta2 uniform)
+  lr: [1.0e-4, 1.0e-2]
+  wd: [1.0e-3, 3.0e-1]
+  beta2: [0.9, 0.999]
+arms:
+  dense: "attention output projection = dense d x d matrix without bias (the reference); 16 384 parameters per block"
+  wht:   "fixed orthonormal Walsh-Hadamard transform, learned per-channel scale and shift; 256 trainable parameters per block"
+  rand:  "fixed random orthogonal matrix (Haar, drawn from the seed), learned per-channel scale and shift; 256 trainable parameters per block"
+  ident: "no mixing (identity), learned per-channel scale and shift; 256 trainable parameters per block"
