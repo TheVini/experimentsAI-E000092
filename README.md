@@ -14,8 +14,8 @@ This repository is one experiment of the [experimentsAI](https://github.com/TheV
 | Conclusion | H1 is not supported: replacing the dense attention output projection of the character GPT by a fixed Walsh-Hadamard transform with learned per-channel scale and shift costs 0.0207 nats/char [95% CI +0.0132, +0.0282; 90% CI +0.0145, +0.0270] (test loss 1.6589 against 1.6382, 20 seeds, each arm tuned with 12 independent trials of 3 tuning seeds), the TOST for equivalence within 0.02 nats/char fails (p = 0.58) and the 95% interval does not lie beyond the margin either, so the result is inconclusive with the point estimate just outside the margin. The controls change the reading: the Walsh-Hadamard arm is the worst of the four, 0.0158 [+0.0084, +0.0233] above a fixed random orthogonal matrix (inconclusive, Holm p = 0.13) and 0.0108 [+0.0034, +0.0182] above no mixing at all (equivalent within the margin, Holm p = 0.016); the dense projection is only 0.0099 [0.0026, 0.0173] better than no mixing (d -0.87) and 0.0049 [-0.0025, +0.0122] better than the random matrix (not distinguishable). So in this small model the output mixing carries little: the 64 512 parameters saved (the projections of the 4 blocks drop from 65 536 to 1 024 trainable parameters, 7.7% of the model) cost 0.01 to 0.02 nats/char, and the structured Walsh-Hadamard choice is not better than a random orthogonal one. The training time is the same (16 to 17 s per run) because the transform is run as a dense matmul. My expectation was wrong in two ways: I thought equivalence more likely than not, and that the identity control would be clearly worse than the mixing arms; no run diverged (80 final runs). |
 | Concluded on | 2026-12-26 |
 | Fields that may benefit | transformers, structured layers |
-| Relevance at conclusion | 2.28 |
-| Relevance at last commit | 2.28 |
+| Relevance at conclusion | 2.15N 1.5 · E 3 · R 3 · T 1.25 · A 1 · C 3 |
+| Relevance at last commit | 2.15N 1.5 · E 3 · R 3 · T 1.25 · A 1 · C 3 |
 | DOI (Zenodo) | [10.5281/zenodo.25664466](https://doi.org/10.5281/zenodo.25664466) (all versions); v1.0.0: [10.5281/zenodo.25664467](https://doi.org/10.5281/zenodo.25664467) |
 | Hugging Face dataset | [Vigomba/experimentsAI-E000092](https://huggingface.co/datasets/Vigomba/experimentsAI-E000092) |
 <!-- END:index-row -->
@@ -24,7 +24,9 @@ Author: Vinicius Gomes de Barros ([ORCID 0009-0008-5124-9603](https://orcid.org/
 
 Browse all published experiments on the Hugging Face Space: [Vigomba/experimentsAI](https://huggingface.co/spaces/Vigomba/experimentsAI).
 
-Status: **concluded** · Concluded on: 2026-12-26 · ERS at conclusion: 2.28 · ERS at last commit: 2.28 · Total processing time: 01:03:42 (sum of all run durations in `logs/runs.jsonl`, smoke tests included) · New experiment (queue of 2026-12-25) · Plan pre-registered by the commit named in `experiment.yaml` (`hypothesis.preregistered_commit`), pushed to `origin/exp/E000092` before the first tuning run.
+> **ERS re-scored on 2026-12-27:** ERS at conclusion 2.28 to 2.15 (N 2.0 to 1.5). Results, code and data are unchanged; only the relevance score was revised after a review of identical score vectors (see section 5 and `experiment.yaml`, `rescored_on`). The six components (N novelty, E evidence, R reproducibility, T readiness, A applicability, C timeliness) are shown under each ERS in the tables.
+
+Status: **concluded** · Concluded on: 2026-12-26 · ERS at conclusion: 2.15 · ERS at last commit: 2.15 · Total processing time: 01:03:42 (sum of all run durations in `logs/runs.jsonl`, smoke tests included) · New experiment (queue of 2026-12-25) · Plan pre-registered by the commit named in `experiment.yaml` (`hypothesis.preregistered_commit`), pushed to `origin/exp/E000092` before the first tuning run.
 
 ## 1. Intention and hypothesis
 
@@ -129,11 +131,11 @@ Trainable parameters of the attention output projections of the 4 blocks: dense 
 
 ## 5. Relevance score
 
-Both dates: 2026-12-26. Scored from scratch for this experiment against the rubric anchors, re-read before scoring (N: "known method on a new dataset" = 1 and "combination not found in a documented literature search" = 3; a published idea tested with new controls at small scale, scored 2.0; E: anchor 3 is |d| >= 0.5 with p < 0.05 or equivalence and anchor 5 needs 10 seeds and 2+ datasets; 20 seeds and informative contrasts but an inconclusive primary and one dataset, scored 3.0; A: "gain only in a narrow toy setting" = 1; no gain to adopt, scored 1.0; C: "active topic" = 3, scored 3.0). Hand computation: 0.25·2.0 + 0.25·3.0 + 0.15·3.0 + 0.10·1.25 + 0.15·1.0 + 0.10·3.0 = 0.500 + 0.750 + 0.450 + 0.125 + 0.150 + 0.300 = 2.275. ERS = **2.28** (N 2.0, E 3.0, R 3.0, T 1.25, A 1.0, C 3.0; 2.275 rounded half-up).
+Both dates: 2026-12-26. Scored from scratch for this experiment against the rubric anchors, re-read before scoring (N: "known method on a new dataset" = 1 and "combination not found in a documented literature search" = 3; a published idea tested with new controls at small scale, scored 2.0; E: anchor 3 is |d| >= 0.5 with p < 0.05 or equivalence and anchor 5 needs 10 seeds and 2+ datasets; 20 seeds and informative contrasts but an inconclusive primary and one dataset, scored 3.0; A: "gain only in a narrow toy setting" = 1; no gain to adopt, scored 1.0; C: "active topic" = 3, scored 3.0). Hand computation: 0.25·1.5 + 0.25·3.0 + 0.15·3.0 + 0.10·1.25 + 0.15·1.0 + 0.10·3.0 = 0.375 + 0.750 + 0.450 + 0.125 + 0.150 + 0.300 = 2.150. ERS = **2.15** (N 1.5, E 3.0, R 3.0, T 1.25, A 1.0, C 3.0). Re-scored on 2026-12-27 (was 2.28): N novelty 2.0 to 1.5.0, E 3.0, R 3.0, T 1.25, A 1.0, C 3.0; 2.275 rounded half-up).
 
 | Criterion | Score | Justification |
 |---|---|---|
-| N novelty | 2.0 | The two 2026-12-26 searches (snippet-level) found the preprint that proposes the Walsh-Hadamard output projection at 124M to 1.3B parameters, QuaRot's fused rotation and frozen random attention, but no small-scale tuned test with random-orthogonal and identity controls: a published idea tested with new controls, not a new method. |
+| N novelty | 1.5 | The two 2026-12-26 searches (snippet-level) found the preprint that proposes the Walsh-Hadamard output projection at 124M to 1.3B parameters, QuaRot's fused rotation and frozen random attention, but no small-scale tuned test with random-orthogonal and identity controls: a published idea tested with new controls, not a new method. Re-scored on 2026-12-27 from 2.0 to 1.5: the justification itself calls the replacement a published idea tested with new controls, not a new method, so it sits between the anchor for a known method (1) and a documented new combination. |
 | E evidence | 3.0 | The pre-registered equivalence is not shown (+0.0207 nats/char [+0.0132, +0.0282], TOST p = 0.58) with 20 seeds, 4 arms and equal tuning; the secondary and exploratory contrasts are informative (d 0.4 to 1.4) but the verdict is inconclusive, on one corpus and one width. |
 | R reproducibility | 3.0 | Pinned uv.lock, committed code, plan pushed before the first run (commit 17d66d3c); one-command script; Tiny Shakespeare download only; 01:03:42 of summed run time; no clean-clone run and no third-party reproduction. |
 | T readiness | TRL 3 (T = 1.25) | TRL 3: laboratory experiment on a small character model; no application. |
@@ -146,18 +148,18 @@ Search queries: "Hadamard transform replaces attention output projection o_proj 
 
 ### 5.1 ERS validation: WARN
 
-`tools/validate_ers.py` run on 2026-12-26: recomputes the ERS, checks that each justification cites this experiment's own evidence, and compares the six sub-scores with the previous 5 experiments to detect carried-over scores.
+`tools/validate_ers.py` run on 2026-12-27: recomputes the ERS, checks that each justification cites this experiment's own evidence, and compares the six sub-scores with the previous 5 experiments to detect carried-over scores.
 
 | Experiment | N | E | R | TRL | T | A | C | ERS (conclusion) |
 |---|---|---|---|---|---|---|---|---|
-| E000061 | 2.0 | 2.5 | 3.0 | 3 | 1.25 | 1.0 | 4.0 | 2.25 |
+| E000086 | 2.0 | 2.5 | 3.0 | 3 | 1.25 | 1.0 | 2.5 | 2.10 |
 | E000088 | 1.5 | 1.5 | 3.0 | 3 | 1.25 | 1.0 | 2.5 | 1.73 |
 | E000089 | 2.0 | 2.5 | 3.0 | 3 | 1.25 | 1.5 | 3.0 | 2.23 |
 | E000090 | 2.5 | 4.0 | 3.0 | 3 | 1.25 | 2.0 | 3.0 | 2.80 |
 | E000091 | 2.5 | 4.0 | 3.0 | 3 | 1.25 | 1.5 | 2.5 | 2.68 |
-| **E000092 (this)** | 2.0 | 3.0 | 3.0 | 3 | 1.25 | 1.0 | 3.0 | 2.28 |
+| **E000092 (this)** | 1.5 | 3.0 | 3.0 | 3 | 1.25 | 1.0 | 3.0 | 2.15 |
 
-- WARN: R: sentence identical to E000061: "no clean-clone run and no third-party reproduction...."  [+4 more previous experiments]
+- WARN: R: sentence identical to E000086: "no clean-clone run and no third-party reproduction...."  [+4 more previous experiments]
 
 <!-- END:ers-validation -->
 

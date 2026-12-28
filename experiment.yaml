@@ -116,7 +116,7 @@ findings:
 ers:
   conclusion:
     date: '2026-12-26'
-    N: 2.0
+    N: 1.5
     E: 3.0
     R: 3.0
     trl: 3
@@ -125,7 +125,9 @@ ers:
     justification:
       N: 'The two 2026-12-26 searches (snippet-level) found the preprint that proposes the Walsh-Hadamard output projection
         at 124M to 1.3B parameters, QuaRot''s fused rotation and frozen random attention, but no small-scale tuned test with
-        random-orthogonal and identity controls: a published idea tested with new controls, not a new method.'
+        random-orthogonal and identity controls: a published idea tested with new controls, not a new method. Re-scored on
+        2026-12-27 from 2.0 to 1.5: the justification itself calls the replacement a published idea tested with new controls,
+        not a new method, so it sits between the anchor for a known method (1) and a documented new combination.'
       E: The pre-registered equivalence is not shown (+0.0207 nats/char [+0.0132, +0.0282], TOST p = 0.58) with 20 seeds,
         4 arms and equal tuning; the secondary and exploratory contrasts are informative (d 0.4 to 1.4) but the verdict is
         inconclusive, on one corpus and one width.
@@ -140,9 +142,10 @@ ers:
     - Hadamard transform replaces attention output projection o_proj fixed orthogonal mixing language model parameter reduction
     - fixed random orthogonal matrix versus learned projection transformer attention output projection ablation small character-level
       language model
+    rescored_on: '2026-12-27'
   last_commit:
     date: '2026-12-26'
-    N: 2.0
+    N: 1.5
     E: 3.0
     R: 3.0
     trl: 3
@@ -151,7 +154,9 @@ ers:
     justification:
       N: 'The two 2026-12-26 searches (snippet-level) found the preprint that proposes the Walsh-Hadamard output projection
         at 124M to 1.3B parameters, QuaRot''s fused rotation and frozen random attention, but no small-scale tuned test with
-        random-orthogonal and identity controls: a published idea tested with new controls, not a new method.'
+        random-orthogonal and identity controls: a published idea tested with new controls, not a new method. Re-scored on
+        2026-12-27 from 2.0 to 1.5: the justification itself calls the replacement a published idea tested with new controls,
+        not a new method, so it sits between the anchor for a known method (1) and a documented new combination.'
       E: The pre-registered equivalence is not shown (+0.0207 nats/char [+0.0132, +0.0282], TOST p = 0.58) with 20 seeds,
         4 arms and equal tuning; the secondary and exploratory contrasts are informative (d 0.4 to 1.4) but the verdict is
         inconclusive, on one corpus and one width.
@@ -166,3 +171,4 @@ ers:
     - Hadamard transform replaces attention output projection o_proj fixed orthogonal mixing language model parameter reduction
     - fixed random orthogonal matrix versus learned projection transformer attention output projection ablation small character-level
       language model
+    rescored_on: '2026-12-27'
