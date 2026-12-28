@@ -16,7 +16,7 @@ This repository is one experiment of the [experimentsAI](https://github.com/TheV
 | Fields that may benefit | transformers, structured layers |
 | Relevance at conclusion | 2.15N 1.5 · E 3 · R 3 · T 1.25 · A 1 · C 3 |
 | Relevance at last commit | 2.15N 1.5 · E 3 · R 3 · T 1.25 · A 1 · C 3 |
-| DOI (Zenodo) | [10.5281/zenodo.25664466](https://doi.org/10.5281/zenodo.25664466) (all versions); v1.0.0: [10.5281/zenodo.25664467](https://doi.org/10.5281/zenodo.25664467) |
+| DOI (Zenodo) | [10.5281/zenodo.25664466](https://doi.org/10.5281/zenodo.25664466) (all versions); v1.0.1: [10.5281/zenodo.25701703](https://doi.org/10.5281/zenodo.25701703); v1.0.0: [10.5281/zenodo.25664467](https://doi.org/10.5281/zenodo.25664467) |
 | Hugging Face dataset | [Vigomba/experimentsAI-E000092](https://huggingface.co/datasets/Vigomba/experimentsAI-E000092) |
 <!-- END:index-row -->
 
